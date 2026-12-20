@@ -79,3 +79,7 @@ O teste não pede cartão e só começa quando o primeiro banco é autorizado. O
 ## Suporte
 
 suporte@nortcash.com.br
+
+## Licença
+
+Os exemplos e a skill deste repositório estão sob a licença [MIT](LICENSE).
