@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "open-finance-mcp": { "url": "https://mcp.openfinancemcp.ai/mcp" }
+  }
+}

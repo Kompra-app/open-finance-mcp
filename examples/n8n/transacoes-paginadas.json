@@ -1,0 +1,68 @@
+{
+  "name": "Open Finance MCP: transações paginadas",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6f0d6c1e-6f0b-4f5e-9a55-0c1f6f2f7a01",
+      "name": "Executar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://api.openfinancemcp.ai/v1/transactions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "per_page", "value": "100" },
+            { "name": "from", "value": "2026-11-01" },
+            { "name": "to", "value": "2026-11-30" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-holder-document", "value": "11222333000181" }]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [{ "type": "qs", "name": "page", "value": "={{ $pageCount + 1 }}" }]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.pagination.next }}",
+              "limitPagesFetched": true,
+              "maxRequests": 50
+            }
+          }
+        }
+      },
+      "id": "6f0d6c1e-6f0b-4f5e-9a55-0c1f6f2f7a02",
+      "name": "Buscar transações",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0],
+      "credentials": {
+        "httpBearerAuth": { "id": "REPLACE_WITH_YOUR_CREDENTIAL", "name": "Open Finance MCP" }
+      }
+    },
+    {
+      "parameters": { "fieldToSplitOut": "data", "options": {} },
+      "id": "6f0d6c1e-6f0b-4f5e-9a55-0c1f6f2f7a03",
+      "name": "Um item por transação",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [440, 0]
+    }
+  ],
+  "connections": {
+    "Executar": { "main": [[{ "node": "Buscar transações", "type": "main", "index": 0 }]] },
+    "Buscar transações": { "main": [[{ "node": "Um item por transação", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
