@@ -21,7 +21,9 @@ O roteiro completo e atualizado para agentes está em https://www.openfinancemcp
 3. Entregue o link à pessoa. Quem acessa o banco daquele documento abre o link, escolhe o banco e autoriza no site ou app do banco.
 4. Chame `list_holders` de novo. Com a conexão em `succeeded`, as outras tools respondem com dados.
 
-As tools de dados recebem o documento do titular: `get_holder_profile`, `list_accounts`, `get_consolidated_balance`, `get_balance_history`, `list_transactions`, `list_credit_card_bills`, `list_investments` e `list_loans`. `get_account_status` diz em que pé está a conta: dias de teste que faltam, assinatura, custo do mês e a tela onde a pessoa assina.
+As tools de dados recebem o documento do titular: `get_holder_profile`, `list_accounts`, `get_consolidated_balance`, `get_balance_history`, `list_transactions`, `summarize_transactions`, `list_credit_card_bills`, `list_investments` e `list_loans`. `get_account_status` diz em que pé está a conta: dias de teste que faltam, assinatura, custo do mês e a tela onde a pessoa assina.
+
+Para total de um período (fluxo de caixa, maiores clientes e fornecedores, quanto foi por Pix), use `summarize_transactions` em vez de paginar `list_transactions` e somar: ela agrupa por mês, por contraparte ou por forma de pagamento.
 
 Quando a resposta trouxer `note`, repita o conteúdo à pessoa: é a frase pronta com o motivo e o próximo passo.
 
@@ -29,7 +31,7 @@ Quando a resposta trouxer `note`, repita o conteúdo à pessoa: é a frase pront
 
 1. A chave começa com `ofm_live_` e vai no cabeçalho `Authorization: Bearer`. `GET /v1/me` confere a chave.
 2. `GET /v1/holders` lista os titulares. `POST /v1/holders` cadastra um documento e devolve `authorization_url`.
-3. As leituras levam o documento no cabeçalho `x-holder-document`: `/v1/accounts`, `/v1/balance`, `/v1/balance-history`, `/v1/transactions`, `/v1/card-bills`, `/v1/investments`, `/v1/loans` e `/v1/holder-profile`.
+3. As leituras levam o documento no cabeçalho `x-holder-document`: `/v1/accounts`, `/v1/balance`, `/v1/balance-history`, `/v1/transactions`, `/v1/transactions-summary`, `/v1/card-bills`, `/v1/investments`, `/v1/loans` e `/v1/holder-profile`.
 4. As listas respondem `{ "data": [...], "pagination": {...} }`. Peça `per_page=100` e siga `pagination.next` até ele vir `null`.
 5. Em erro, decida pelo `type` e pelo `reason` do corpo. O `message` é texto para a pessoa e pode mudar.
 
@@ -38,6 +40,7 @@ O limite é de 120 requisições por minuto por chave; acima disso a resposta é
 ## Como ler os dados
 
 - Em `amount`, saída é sempre negativa e entrada é sempre positiva, em conta e em cartão.
+- O resumo de transações (`summarize_transactions`, `GET /v1/transactions-summary`) separa conta (`bank`) de cartão de crédito (`credit`). Nunca some os dois: a compra no cartão e o pagamento da fatura na conta são o mesmo dinheiro. Transferências entre contas do próprio titular já vêm fora dos totais.
 - O MCP responde em camelCase e a API em snake_case: `lastSyncedAt` no MCP é `last_synced_at` na API. A equivalência está em https://www.openfinancemcp.ai/docs/mcp.md.
 - Os dados são atualizados uma vez por dia. A data da última coleta de cada banco vem em `lastSyncedAt`: ao falar de hoje ou de dias recentes, diga até quando vão os dados.
 - Matriz e filial têm CNPJs diferentes, e cada um é um titular.
