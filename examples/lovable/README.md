@@ -20,6 +20,6 @@ No projeto, abra **More › Secrets** e crie o segredo `OFMCP_API_KEY` com a sua
 
 Com o conector MCP ligado no chat do Lovable, ele consulta o formato real antes de montar a tela:
 
-> Use o Open Finance MCP para ler as últimas transações do CNPJ 11.222.333/0001-81 e monte a tabela com esses campos.
+> Use o Open Finance MCP para ler as últimas transações do CNPJ 10.203.040/0001-00 e monte a tabela com esses campos.
 
 O passo a passo do conector está em [Usar no Lovable](https://www.openfinancemcp.ai/docs/usar-no-lovable), e um painel completo em [Painel de caixa multi-CNPJ com Lovable e Open Finance](https://www.openfinancemcp.ai/blog/painel-financeiro-lovable-open-finance).
