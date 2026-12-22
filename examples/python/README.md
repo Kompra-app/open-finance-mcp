@@ -4,7 +4,7 @@
 
 ```bash
 export OFMCP_API_KEY=ofm_live_...
-python3 extrato_csv.py 11222333000181 --from 2026-11-01 --to 2026-11-30 > novembro.csv
+python3 extrato_csv.py 10203040000100 --from 2026-11-01 --to 2026-11-30 > novembro.csv
 ```
 
 O que o script mostra:

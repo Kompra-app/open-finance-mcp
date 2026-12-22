@@ -27,7 +27,7 @@ Na primeira conexão, informe o e-mail e clique no link que chegar. Se o e-mail 
 Depois, peça em português:
 
 - "Quais CNPJs e CPFs estão na minha conta e quais bancos cada um tem conectados?"
-- "Quero conectar o CNPJ 11.222.333/0001-81." O assistente devolve um link, e quem acessa o banco autoriza no site ou app do próprio banco.
+- "Quero conectar o CNPJ 10.203.040/0001-00." O assistente devolve um link, e quem acessa o banco autoriza no site ou app do próprio banco.
 - "Liste as saídas acima de R$ 5.000 desse CNPJ em novembro."
 
 ## Skill para agentes
@@ -56,7 +56,7 @@ curl "https://api.openfinancemcp.ai/v1/holders" \
 # Leia as cinco transações mais recentes de um deles
 curl "https://api.openfinancemcp.ai/v1/transactions?per_page=5" \
   -H "Authorization: Bearer $OFMCP_API_KEY" \
-  -H "x-holder-document: 11222333000181"
+  -H "x-holder-document: 10203040000100"
 ```
 
 As listas respondem `data` e `pagination`; siga `pagination.next` até ele vir `null`. Em `amount`, saída é negativa e entrada é positiva. A [referência](https://www.openfinancemcp.ai/docs/referencia) descreve todas as rotas, e a especificação está em https://api.openfinancemcp.ai/openapi.json.
@@ -69,6 +69,7 @@ A chave fica no servidor. Nunca no navegador, num arquivo versionado ou num prom
 | --- | --- |
 | [`examples/python`](examples/python) | Extrato de um CNPJ em CSV, com paginação e tratamento de erro, só com a biblioteca padrão |
 | [`examples/nextjs`](examples/nextjs) | Rota de servidor que guarda a chave e entrega saldo, contas e transações ao navegador |
+| [`examples/painel-de-caixa`](examples/painel-de-caixa) | Painel local em Node com saldo, entradas e saídas por semana e maiores despesas, feito com o Claude Code, e um simulador com dados fictícios |
 | [`examples/n8n`](examples/n8n) | Fluxo importável com a paginação pronta |
 | [`examples/lovable`](examples/lovable) | Prompts para a função de servidor e as telas, no Lovable e no Bolt |
 

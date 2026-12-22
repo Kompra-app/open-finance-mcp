@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de caixa</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --fundo: #f5f5f4; --painel: #ffffff; --texto: #191919; --texto-2: #666666;
+    --linha: #e4e4e2; --entrada: #257de0; --saida: #f47230; --aviso: #fbb315;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #111111; --painel: #191919; --texto: #efefef; --texto-2: #9c9c9c;
+      --linha: #303030; --entrada: #338ced; --saida: #e76624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 17px; margin: 0; }
+  h2 { font-size: 16px; margin: 0; }
+  p { margin: 0; }
+  .nota { color: var(--texto-2); font-size: 13px; }
+  .cabeca { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: baseline; }
+  section { background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; padding: 20px; margin-top: 16px; }
+  section > .nota { margin-top: 2px; }
+  #total { font-size: 48px; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; margin: 2px 0 12px; }
+  #avisos:empty { display: none; }
+  #avisos { margin: 16px 0 0; padding: 12px 16px 12px 32px; border: 1px solid var(--aviso); border-radius: 10px; background: var(--painel); }
+  .rolagem { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 12px 8px 0; text-align: left; border-top: 1px solid var(--linha); vertical-align: top; }
+  thead th { border-top: 0; color: var(--texto-2); font-size: 13px; font-weight: 500; }
+  th:last-child, td:last-child { padding-right: 0; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.empresa > * { font-weight: 600; padding-top: 14px; }
+  tr.conta > :first-child { padding-left: 16px; }
+  td small, th small { display: block; color: var(--texto-2); font-size: 13px; font-weight: 400; }
+  .legenda { display: flex; gap: 16px; margin: 12px 0 4px; font-size: 13px; color: var(--texto-2); }
+  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  #grafico { position: relative; min-width: 720px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { fill: var(--texto-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .semana { outline: none; }
+  .semana .alvo { fill: transparent; }
+  .semana:hover .alvo, .semana:focus-visible .alvo { fill: var(--texto); fill-opacity: .06; }
+  #dica { position: absolute; top: 8px; pointer-events: none; background: var(--painel); border: 1px solid var(--linha);
+    border-radius: 8px; padding: 8px 12px; font-size: 13px; box-shadow: 0 4px 16px rgb(0 0 0 / .14); white-space: nowrap; }
+  #dica div { display: flex; gap: 8px; align-items: center; }
+  #dica i { width: 12px; height: 3px; border-radius: 2px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--texto-2); }
+  .barra { display: block; height: 8px; margin-top: 6px; border-radius: 0 4px 4px 0; background: var(--saida); }
+  tfoot td { color: var(--texto-2); }
+  tfoot tr:last-child td { color: var(--texto); font-weight: 600; }
+  @media (max-width: 600px) { #total { font-size: 36px; } section { padding: 16px; } th, td { padding-right: 8px; font-size: 14px; } tr.conta > :first-child { padding-left: 8px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="cabeca"><h1>Painel de caixa</h1><p class="nota" id="coleta"></p></div>
+  <ul id="avisos"></ul>
+  <section id="estado"><p role="status">Lendo os dados na API. Com muitas empresas, pode levar alguns minutos.</p></section>
+  <div id="painel" hidden>
+    <section>
+      <h2>Saldo consolidado</h2>
+      <p id="total"></p>
+      <div class="rolagem"><table>
+        <thead><tr><th>Empresa e conta</th><th>Saldo lido em</th><th class="num">Saldo</th></tr></thead>
+        <tbody id="contas"></tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>Entradas e saídas por semana</h2>
+      <p class="nota">Últimas 12 semanas, de segunda a domingo. A última é a semana corrente, até hoje. Sem transferências entre contas da mesma empresa e sem compras no cartão.</p>
+      <div class="legenda">
+        <span><i style="background:var(--entrada)"></i>Entradas</span>
+        <span><i style="background:var(--saida)"></i>Saídas</span>
+      </div>
+      <div class="rolagem"><div id="grafico"><div id="dica" hidden></div></div></div>
+      <details><summary>Ver em tabela</summary><div class="rolagem"><table>
+        <thead><tr><th>Semana</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Resultado</th></tr></thead>
+        <tbody id="semanas"></tbody>
+      </table></div></details>
+    </section>
+    <section>
+      <h2>Dez maiores despesas por fornecedor</h2>
+      <p class="nota" id="periodo"></p>
+      <div class="rolagem"><table>
+        <thead><tr><th>Fornecedor</th><th class="num">Lançamentos</th><th class="num">Valor</th></tr></thead>
+        <tbody id="fornecedores"></tbody>
+        <tfoot id="fecho"></tfoot>
+      </table></div>
+      <p class="nota" id="fora" style="margin-top:12px"></p>
+    </section>
+  </div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+// Nomes vêm do banco: entram sempre como texto, nunca como HTML.
+function el(tag, props = {}, ...filhos) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...filhos);
+  return e;
+}
+function svg(tag, atributos, ...filhos) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
+  e.append(...filhos);
+  return e;
+}
+const dinheiro = (v, moeda = 'BRL') =>
+  v == null ? 'não informado' : v.toLocaleString('pt-BR', { style: 'currency', currency: moeda });
+const dia = (iso) => iso.split('-').reverse().slice(0, 2).join('/');
+const dataHora = (iso) => iso
+  ? new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
+  : 'não informado';
+const nomeDaSemana = (s) => `${dia(s.de)} a ${dia(s.ate)}${s.parcial ? ' (em andamento)' : ''}`;
+
+function mostrarSaldo(saldo) {
+  $('total').textContent = dinheiro(saldo.total);
+  const linhas = saldo.empresas.flatMap((e) => [
+    el('tr', { className: 'empresa' },
+      el('td', { colSpan: 2 }, e.nome ?? (e.documento ?? ''), el('small', {}, (e.documento ?? ''))),
+      el('td', { className: 'num' }, dinheiro(e.total))),
+    ...e.contas.map((c) => el('tr', { className: 'conta' },
+      el('td', {}, [c.banco, c.nome].filter(Boolean).join(', '), el('small', {}, c.numero ?? '')),
+      el('td', {}, dataHora(c.lidoEm)),
+      el('td', { className: 'num' }, dinheiro(c.saldo, c.moeda)))),
+  ]);
+  for (const e of saldo.semDados) {
+    linhas.push(el('tr', { className: 'empresa' },
+      el('td', { colSpan: 2 }, e.nome ?? (e.documento ?? ''),
+        el('small', {}, (e.documento ?? '')), el('small', {}, e.motivo ?? '')),
+      el('td', { className: 'num' }, 'sem dados')));
+  }
+  $('contas').append(...linhas);
+}
+
+function mostrarSemanas(semanas) {
+  $('semanas').append(...semanas.map((s) => el('tr', {},
+    el('td', {}, nomeDaSemana(s)),
+    el('td', { className: 'num' }, dinheiro(s.entradas)),
+    el('td', { className: 'num' }, dinheiro(s.saidas)),
+    el('td', { className: 'num' }, dinheiro(s.resultado)))));
+
+  const L = 1000, A = 300, esq = 64, topo = 12, base = A - 28;
+  const maximo = Math.max(1, ...semanas.flatMap((s) => [s.entradas, s.saidas]));
+  const bruto = maximo / 4, potencia = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].map((m) => m * potencia).find((p) => p >= bruto);
+  const teto = Math.ceil(maximo / passo) * passo;
+  const y = (v) => base - (v / teto) * (base - topo);
+  const faixa = (L - esq) / semanas.length, largura = 22;
+  const g = svg('svg', { viewBox: `0 0 ${L} ${A}`, role: 'group', 'aria-label': 'Entradas e saídas por semana' });
+  for (let v = 0; v <= teto + passo / 2; v += passo) {
+    g.append(
+      svg('line', { x1: esq, x2: L, y1: y(v), y2: y(v), stroke: 'var(--linha)' }),
+      svg('text', { x: esq - 10, y: y(v) + 4, 'text-anchor': 'end' }, v.toLocaleString('pt-BR', { notation: 'compact' })));
+  }
+  const barra = (x, v, cor) => {
+    const h = base - y(v), r = Math.min(4, h);
+    return svg('path', { fill: cor,
+      d: `M${x},${base}v${-(h - r)}q0,${-r} ${r},${-r}h${largura - 2 * r}q${r},0 ${r},${r}v${h - r}z` });
+  };
+  const dica = $('dica');
+  semanas.forEach((s, i) => {
+    const x0 = esq + i * faixa, meio = x0 + faixa / 2;
+    const grupo = svg('g', { class: 'semana', tabindex: 0, role: 'img',
+      'aria-label': `${nomeDaSemana(s)}: entradas ${dinheiro(s.entradas)}, saídas ${dinheiro(s.saidas)}` },
+      svg('rect', { class: 'alvo', x: x0, y: topo, width: faixa, height: base - topo }),
+      barra(meio - largura - 1, s.entradas, 'var(--entrada)'),
+      barra(meio + 1, s.saidas, 'var(--saida)'),
+      svg('text', { x: meio, y: A - 8, 'text-anchor': 'middle' }, dia(s.de)));
+    const mostrar = () => {
+      const linha = (cor, valor, nome) => {
+        const traco = el('i');
+        traco.style.background = cor;
+        return el('div', {}, traco, el('strong', {}, dinheiro(valor)), nome);
+      };
+      dica.replaceChildren(el('div', {}, nomeDaSemana(s)),
+        linha('var(--entrada)', s.entradas, 'entradas'),
+        linha('var(--saida)', s.saidas, 'saídas'),
+        linha('transparent', s.resultado, 'resultado'));
+      dica.hidden = false;
+      // Ao lado da semana, do lado em que sobra espaço.
+      const escala = $('grafico').clientWidth / L;
+      const esquerda = i < semanas.length / 2 ? (x0 + faixa) * escala + 4 : x0 * escala - dica.offsetWidth - 4;
+      dica.style.left = `${esquerda}px`;
+    };
+    const esconder = () => { dica.hidden = true; };
+    grupo.addEventListener('pointerenter', mostrar);
+    grupo.addEventListener('pointerleave', esconder);
+    grupo.addEventListener('focus', mostrar);
+    grupo.addEventListener('blur', esconder);
+    g.append(grupo);
+  });
+  $('grafico').prepend(g);
+}
+
+function mostrarDespesas(d) {
+  $('periodo').textContent = `Últimos 90 dias, de ${dia(d.de)} a ${dia(d.ate)}, somando as empresas com dados.`;
+  const maior = d.maiores[0]?.valor ?? 1;
+  $('fornecedores').append(...d.maiores.map((f) => {
+    const barra = el('span', { className: 'barra' });
+    barra.style.width = `${(f.valor / maior) * 100}%`;
+    return el('tr', {},
+      el('td', { style: 'width:70%' }, f.nome ?? 'Nome não informado', el('small', {}, f.documento ?? ''), barra),
+      el('td', { className: 'num' }, String(f.lancamentos)),
+      el('td', { className: 'num' }, dinheiro(f.valor)));
+  }));
+  if (!d.maiores.length) $('fornecedores').append(el('tr', {}, el('td', { colSpan: 3 }, 'Nenhuma saída com fornecedor identificado no período.')));
+  const fecho = (nome, valor) => el('tr', {}, el('td', { colSpan: 2 }, nome), el('td', { className: 'num' }, dinheiro(valor)));
+  $('fecho').append(
+    fecho('Demais fornecedores', d.total.demais),
+    fecho('Sem fornecedor informado pelo banco (tarifas, pagamento de fatura e outros)', d.total.semFornecedor),
+    fecho('Total de saídas das contas no período', d.total.saidas));
+  $('fora').textContent =
+    `Do total, ${dinheiro(d.total.pendentes)} ainda está pendente no banco. ` +
+    `Ficam fora: ${dinheiro(d.total.internas)} em transferências entre contas da mesma empresa e ` +
+    `${dinheiro(d.total.cartao)} em compras no cartão, que saem do caixa no pagamento da fatura. ` +
+    'Aplicações e resgates de investimento podem estar somados como saída e entrada.';
+}
+
+try {
+  const resposta = await fetch('/dados');
+  const dados = await resposta.json();
+  if (!resposta.ok) throw new Error(dados.erro);
+  const coleta = dados.coletaMaisAntiga ? `Dados do banco coletados até ${dataHora(dados.coletaMaisAntiga)}` : '';
+  $('coleta').textContent = dados.simulador ? `Dados fictícios do simulador. ${coleta}` : coleta;
+  $('avisos').append(...dados.avisos.map((a) => el('li', {}, a)));
+  mostrarSaldo(dados.saldo);
+  mostrarSemanas(dados.semanas);
+  mostrarDespesas(dados.despesas);
+  $('estado').hidden = true;
+  $('painel').hidden = false;
+} catch (erro) {
+  $('estado').replaceChildren(el('p', { role: 'alert' }, `Não deu para montar o painel. ${erro.message}`));
+}
+</script>
+</body>
+</html>
