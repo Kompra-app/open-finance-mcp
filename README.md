@@ -69,6 +69,7 @@ A chave fica no servidor. Nunca no navegador, num arquivo versionado ou num prom
 | --- | --- |
 | [`examples/python`](examples/python) | Extrato de um CNPJ em CSV, com paginação e tratamento de erro, só com a biblioteca padrão |
 | [`examples/nextjs`](examples/nextjs) | Rota de servidor que guarda a chave e entrega saldo, contas e transações ao navegador |
+| [`examples/painel-de-caixa`](examples/painel-de-caixa) | Painel local em Node com saldo, entradas e saídas por semana e maiores despesas, feito com o Claude Code, e um simulador com dados fictícios |
 | [`examples/n8n`](examples/n8n) | Fluxo importável com a paginação pronta |
 | [`examples/lovable`](examples/lovable) | Prompts para a função de servidor e as telas, no Lovable e no Bolt |
 
