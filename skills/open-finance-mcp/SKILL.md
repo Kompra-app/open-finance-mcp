@@ -64,7 +64,7 @@ O limite é de 120 requisições por minuto por chave; acima disso a resposta é
 | Conexão em `document_mismatch` | A conta autorizada é de outro documento. Autorizar de novo, com a conta do documento certo. |
 | Conexão em `failed`, com `error` | Seguir a mensagem e autorizar de novo pelo link do titular. |
 | `holder_not_found` | O documento não está cadastrado na conta. Liste os titulares ou cadastre, se a pessoa pedir. |
-| `subscription_required` | O teste terminou. Pelo MCP, `get_account_status` traz o valor e o link. Pela API, o erro traz `subscribe_url`. |
+| `subscription_required` | O teste terminou. Pelo MCP, a própria frase do erro traz o link e o valor do mês, e `get_account_status` traz os dois a qualquer momento. Pela API, o erro traz `subscribe_url`. |
 | `support_required` | A pessoa escreve para suporte@nortcash.com.br. Não a mande para a tela de assinatura. |
 | `rate_limited` | Esperar um minuto e repetir. |
 | `unauthorized` | Gerar outra chave na conta, ou reconectar o servidor no assistente. |
